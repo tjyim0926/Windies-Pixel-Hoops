@@ -1,0 +1,17 @@
+{
+  "name": "윈디스 픽셀 훕스",
+  "short_name": "픽셀 훕스",
+  "description": "픽셀 그래픽 3대3 농구 게임",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fcf4e3",
+  "theme_color": "#fcf4e3",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

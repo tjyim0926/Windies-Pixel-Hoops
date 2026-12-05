@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>윈디스 픽셀 훕스</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#fcf4e3">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="픽셀 훕스">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -48,7 +56,7 @@ h2{font-family:"Black Han Sans",inherit;font-size:calc(var(--u)*30);font-weight:
 .st u.hi{color:#1a1612;font-weight:800}
 .row{display:flex;gap:calc(var(--u)*10);align-items:center}
 .foot{font-size:calc(var(--u)*13);font-weight:700;padding-top:calc(var(--u)*2)}
-.foot.sub{font-weight:600;color:#857b6a;font-size:calc(var(--u)*12)}
+.foot.sub{gap:calc(var(--u)*14);font-weight:600;color:#857b6a;font-size:calc(var(--u)*12)}
 #pname{flex:1;min-width:0;font:inherit;font-size:max(16px,calc(var(--u)*15));padding:calc(var(--u)*11);border:calc(var(--u)*2) solid #1a1612;border-radius:calc(var(--u)*10);background:#fffaf0;color:#1a1612;user-select:text;-webkit-user-select:text}
 .foot i{flex:1;height:calc(var(--u)*2);background:#f2b90f}
 .btn{padding:calc(var(--u)*13);border-radius:calc(var(--u)*10);border:calc(var(--u)*2) solid #1a1612;background:#fffaf0;font-weight:800;flex:1;font-size:calc(var(--u)*15)}
@@ -604,6 +612,7 @@ function act(a,v){
   else if(a==='pdel'){delAsk=+v;playersScr();}
   else if(a==='pdelok'){const i=+v;if(root.players.length>1){root.players.splice(i,1);if(root.cur>i)root.cur--;root.cur=Math.min(root.cur,root.players.length-1);save=root.players[root.cur];persist();}delAsk=-1;playersScr();}
   else if(a==='padd'){if(root.players.length<6){const el=ui.querySelector('#pname');let nm=((el&&el.value)||'').trim().slice(0,8);if(!nm)nm='플레이어 '+(root.players.length+1);root.players.push(newPlayer(nm));root.cur=root.players.length-1;save=root.players[root.cur];persist();}home();}
+  else if(a==='install'){if(deferred){const d=deferred;deferred=null;try{d.prompt();d.userChoice.then(()=>home(),()=>home());}catch(e){installScr();}}else installScr();}
   else if(a==='reset')resetScr();
   else if(a==='resetok'){const f=newPlayer(save.name);save.match=f.match;save.ft=f.ft;save.mid=f.mid;save.best=f.best;persist();home();}}
 function begin(m,L){joy.id=null;joy.x=joy.y=0;aId=null;if(m==='match')startMatch(L);else startMini(m,L);ui.classList.remove('on');pz.classList.add('on');running=true;}
@@ -613,7 +622,7 @@ const ICON={match:'<svg viewBox="0 0 32 32" fill="none" stroke="#1a1612" stroke-
 function home(){G=null;const total=starSum('match')+starSum('ft')+starSum('mid');
   show('<div class="scr home"><div class="hero"><img src="hero.jpg" alt="윈디스 픽셀 훕스 — 세 가지 모드, 스무 개의 레벨"></div><div class="pad">'+
     ['match','ft','mid'].map((m,i)=>'<button class="card'+(i===0?' hot':'')+'" data-a="mode" data-v="'+m+'"><span class="ic">'+ICON[m]+'</span><span class="tx"><b>'+MODES[m].name+'</b><span>'+MODES[m].desc+'</span><i>클리어 '+cleared(m)+' / 20 · <em>★</em> '+starSum(m)+(m!=='match'&&save.best[m]?' · 최고 '+save.best[m]+'점':'')+'</i></span><span class="ch">›</span></button>').join('')+
-    '<div class="sp"></div><div class="row foot"><button data-a="players">'+esc(save.name)+' ›</button><button data-a="team">팀 '+(save.team?myTeam().name:'선택')+' ›</button><i></i><span>모은 별 '+total+' / 180</span></div><div class="row foot sub"><button data-a="snd">소리 '+(root.sound?'켜짐':'꺼짐')+'</button><div class="sp"></div><button data-a="reset">기록 초기화</button></div></div></div>');}
+    '<div class="sp"></div><div class="row foot"><button data-a="players">'+esc(save.name)+' ›</button><button data-a="team">팀 '+(save.team?myTeam().name:'선택')+' ›</button><i></i><span>모은 별 '+total+' / 180</span></div><div class="row foot sub"><button data-a="snd">소리 '+(root.sound?'켜짐':'꺼짐')+'</button><div class="sp"></div>'+(canInstall()?'<button data-a="install" style="color:#1a1612;font-weight:800">앱 설치</button>':'')+'<button data-a="reset">기록 초기화</button></div></div></div>');}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pStars=q=>['match','ft','mid'].reduce((a,m)=>a+q[m].reduce((x,y)=>x+y,0),0);
 let delAsk=-1;
@@ -621,6 +630,21 @@ function playersScr(){G=null;const n=root.players.length;
   show('<div class="scr" style="gap:calc(var(--u)*8);padding-top:calc(var(--u)*18)"><button class="link" data-a="home" style="align-self:flex-start;padding:0">← 처음으로</button><div><div class="k">PLAYERS</div><h2>플레이어</h2><p class="mu">이름별로 별과 레벨이 따로 저장됩니다. 이 기기에만 저장됩니다.</p></div>'+
     root.players.map((q,i)=>{const tm=TEAMS.find(t=>t.id===q.team);return '<div class="row"><button class="card team'+(i===root.cur?' hot':'')+'" data-a="psel" data-v="'+i+'"><span class="tx"><b>'+esc(q.name)+'</b><span>'+(i===root.cur?'지금 플레이 중 · ':'')+'모은 별 '+pStars(q)+' / 180'+(tm?' · '+tm.name:'')+'</span></span></button>'+(n>1?'<button class="link" data-a="'+(delAsk===i?'pdelok':'pdel')+'" data-v="'+i+'" style="flex:none'+(delAsk===i?';color:#c8402f':'')+'">'+(delAsk===i?'정말 삭제':'삭제')+'</button>':'')+'</div>';}).join('')+
     (n<6?'<div class="row"><input id="pname" maxlength="8" placeholder="새 플레이어 이름" autocomplete="off"><button class="btn p" data-a="padd" style="flex:none;padding-left:calc(var(--u)*20);padding-right:calc(var(--u)*20)">추가</button></div>':'<p class="mu">플레이어는 6명까지 만들 수 있습니다.</p>')+'</div>');}
+/* ---------- 앱 설치 ---------- */
+let deferred=null;
+const standalone=()=>{try{return window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}catch(e){return false;}};
+const framed=()=>{try{return window.top!==window.self;}catch(e){return true;}};
+const canInstall=()=>!standalone()&&!framed()&&location.protocol==='https:';
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(!G&&ui.querySelector('.home'))home();});
+window.addEventListener('appinstalled',()=>{deferred=null;if(!G)home();});
+if(!framed()&&location.protocol==='https:'&&'serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}}
+function installScr(){G=null;const ios=/iphone|ipad|ipod/i.test(navigator.userAgent||'');
+  const a='<li>사파리로 이 주소를 엽니다</li><li>아래쪽 공유 버튼(네모에서 화살표가 나가는 모양)을 누릅니다</li><li>"홈 화면에 추가"를 누르고 "추가"를 누릅니다</li>';
+  const b='<li>크롬으로 이 주소를 엽니다</li><li>오른쪽 위 점 세 개 메뉴를 누릅니다</li><li>"홈 화면에 추가" 또는 "앱 설치"를 누릅니다</li>';
+  show('<div class="scr"><button class="link" data-a="home" style="align-self:flex-start;padding:0">← 처음으로</button><div><div class="k">INSTALL</div><h2>앱 설치</h2><p class="mu">홈 화면에 아이콘이 생기고, 누르면 주소창 없이 전체 화면으로 실행됩니다.</p></div>'+
+    '<div class="box"><p style="font-weight:800;margin-bottom:calc(var(--u)*8)">'+(ios?'아이폰 · 아이패드':'안드로이드')+'</p><ul>'+(ios?a:b)+'</ul></div>'+
+    '<div class="box"><p style="font-weight:800;margin-bottom:calc(var(--u)*8)">'+(ios?'안드로이드':'아이폰 · 아이패드')+'</p><ul>'+(ios?b:a)+'</ul></div>'+
+    '<p class="mu">카카오톡이나 문자 안에서 열린 화면에서는 설치가 안 됩니다. 메뉴에서 "다른 브라우저로 열기"를 먼저 눌러 주세요.</p></div>');}
 function resetScr(){G=null;const n=pStars(save);
   show('<div class="scr" style="text-align:center;align-items:center"><div class="sp"></div><div class="k">RESET</div><h2>기록 초기화</h2><p>'+esc(save.name)+'의 별 '+n+'개와 클리어한 레벨, 최고 점수가 모두 지워집니다.<br>되돌릴 수 없습니다. 다른 플레이어의 기록과 선택한 팀은 그대로입니다.</p><div class="sp"></div><div class="row" style="width:100%"><button class="btn" data-a="home">취소</button><button class="btn" data-a="resetok" style="background:#c8402f;color:#fffaf0">초기화</button></div><div class="sp"></div></div>');}
 function teamSel(m){G=null;const N={spd:'스피드',pass:'패스',shot:'슛',def:'수비',pow:'파워'};
