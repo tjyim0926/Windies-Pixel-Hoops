@@ -261,8 +261,8 @@ const WIND=[
  {no:26,name:'점프 이수',tag:'점프',pos:'가드',trait:'빠른 발과 높은 점프, 미들슛',spd:1.12,shot:1,pow:0.9,mid:true,sig:'jumper',jump:1.7,
   look:{skin:'#f3cfa8',hair:'#5a3220',style:'bun',socks:true,shoe:'#3f8fb8'},
   L:{open:['미들 자리야, 줘!','뛰면 못 막아!'],score:['점프하면 끝!','미들은 내 거!'],mid:['점프 미들 쏙!','폴짝, 쏙!'],move:['뒤로 폴짝!'],steal:['폴짝 뺏기!'],tired:['점프가 낮아졌어…'],sub:['점프 준비 완료!'],sup:['제일 높이 뛴다!']}}];
-const WX=[{dr:0.9,sup:{name:'킬 패스',type:'assist'}},{dr:1.15,sup:{name:'스피드 스톰',type:'rush',fast:true}},{dr:1.1,sup:{name:'불도저 돌파',type:'rush',push:true}},{dr:1.2,sup:{name:'타워 3점포',type:'shot',three:true}},
-  {dr:1.15,sup:{name:'골밑 폭격 덩크',type:'dunk'}},{dr:1,sup:{name:'그루브 3점슛',type:'shot',three:true,groove:true}},{dr:0.8,sup:{name:'철벽 3점슛',type:'shot',three:true,chill:true}},{dr:1.05,sup:{name:'하이 점프 미들슛',type:'shot',high:true}}];
+const WX=[{dr:0.85,sup:{name:'킬 패스',type:'assist'}},{dr:0.85,sup:{name:'스피드 스톰',type:'rush',fast:true}},{dr:0.85,sup:{name:'불도저 돌파',type:'rush',push:true}},{dr:1,sup:{name:'타워 3점포',type:'shot',three:true}},
+  {dr:1,sup:{name:'골밑 폭격 덩크',type:'dunk'}},{dr:1,sup:{name:'그루브 3점슛',type:'shot',three:true,groove:true}},{dr:1,sup:{name:'철벽 3점슛',type:'shot',three:true,chill:true}},{dr:1,sup:{name:'하이 점프 미들슛',type:'shot',high:true}}];
 WIND.forEach((r,i)=>Object.assign(r,WX[i]));
 const ARCH=[
  {pos:'가드',trait:'패스로 경기를 푸는 지휘자',spd:1.05,shot:1,pow:0.9,pass:true,sig:'hesi',dr:0.9,L:{open:['나한테 줘, 풀어 줄게!','내 사인 봐!'],score:['계획대로!'],pass:['받아!','거기 그대로!'],move:['멈칫… 속았지?'],steal:['패스 길 다 보여!'],tired:['숨 좀 돌리자…'],sub:['내가 지휘할게!']}},
